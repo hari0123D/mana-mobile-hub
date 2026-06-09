@@ -1,0 +1,106 @@
+{
+  "theme": "light",
+  "archetype": "4",
+  "archetype_name": "Swiss & High-Contrast (Retail Customization)",
+  "brand_name": "Mana Mobile Hub",
+  "colors": {
+    "primary": "#E53935",
+    "primary_foreground": "#FFFFFF",
+    "secondary": "#111827",
+    "secondary_foreground": "#FFFFFF",
+    "accent": "#FFD54F",
+    "accent_foreground": "#111827",
+    "background": "#FFFFFF",
+    "card": "#F5F5F5",
+    "text_primary": "#212121",
+    "text_secondary": "#4B5563",
+    "whatsapp": "#25D366",
+    "dark_mode": {
+      "background": "#0F172A",
+      "card": "#1E293B",
+      "text_primary": "#F8FAFC",
+      "text_secondary": "#CBD5E1",
+      "primary": "#E53935",
+      "secondary": "#334155",
+      "accent": "#FFD54F"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Outfit",
+      "body": "DM Sans",
+      "mono": "JetBrains Mono"
+    },
+    "scales": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tight font-bold",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight font-semibold",
+      "h3": "text-xl sm:text-2xl font-semibold",
+      "h4": "text-lg sm:text-xl font-medium",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm uppercase tracking-[0.2em]"
+    }
+  },
+  "layout": {
+    "strategy": "Mobile-first, Bento grid for offers and categories, dense cards for product catalog.",
+    "spacing": "Generous on desktop (p-8 to p-12), compact on mobile (p-4 to p-6).",
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "grid_bento": "grid-cols-1 md:grid-cols-4 lg:grid-cols-12 gap-6"
+  },
+  "components": {
+    "hero": "Bento style hero. Main span-8 with repair tech image. Right span-4 with quick CTA (WhatsApp/Quote) and Accent color blocks.",
+    "navigation": "Sticky top-0 z-50 backdrop-blur-xl bg-white/80 dark:bg-slate-900/80 border-b border-gray-100 dark:border-slate-800. Must have mobile drawer.",
+    "buttons": "Large touch targets (h-12 or h-14). Primary: bg-[#E53935] text-white hover:bg-red-700. WhatsApp: bg-[#25D366] text-white hover:bg-[#20b858].",
+    "cards": "bg-[#F5F5F5] dark:bg-slate-800 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all. Product cards to have hover translate-y-1.",
+    "floating_action": "Fixed bottom-6 right-6 flex flex-col-reverse gap-3 z-50. Main FAB expands to show Call, WhatsApp, Quote.",
+    "forms": "Large inputs, clear labels, inline validation. Quote form must have step-by-step or clear simple fields (Device -> Issue -> Contact -> WhatsApp redirect)."
+  },
+  "motion": {
+    "hover": "transition-all duration-200 ease-in-out",
+    "page_load": "staggered fade-up for grid items (framer-motion or simple CSS animation classes)",
+    "micro": "button scale-95 on active, subtle image zoom on card hover"
+  },
+  "accessibility": {
+    "contrast": "Ensure text over #E53935 is white. Ensure text over #FFD54F is #111827.",
+    "touch_targets": "Minimum 48x48px for all mobile interactive elements.",
+    "focus": "focus:ring-2 focus:ring-[#E53935] focus:outline-none focus:ring-offset-2",
+    "testing": "MUST include data-testid on all interactive elements (buttons, inputs, links)."
+  },
+  "icons": {
+    "library": "lucide-react",
+    "style": "stroke-2, consistent sizing (w-6 h-6 for standard, w-5 h-5 for inline)"
+  },
+  "image_urls": {
+    "hero_repair": {
+      "url": "https://images.pexels.com/photos/6755075/pexels-photo-6755075.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "High quality close up of smartphone repair. Use for main hero banner or repair section."
+    },
+    "repair_technician": {
+      "url": "https://images.unsplash.com/photo-1550041473-d296a3a8a18a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA3MDB8MHwxfHNlYXJjaHwxfHxzbWFydHBob25lJTIwcmVwYWlyJTIwdGVjaG5pY2lhbnxlbnwwfHx8fDE3ODEwMjY2MDJ8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Technician working on a phone. Good for 'Why Choose Us' or 'Repair Services'."
+    },
+    "accessories_category": {
+      "url": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwxfHxtb2JpbGUlMjBwaG9uZSUyMGFjY2Vzc29yaWVzJTIwY2hhcmdlciUyMGVhcmJ1ZHN8ZW58MHx8fHwxNzgxMDI2NjAyfDA&ixlib=rb-4.1.0&q=85",
+      "description": "Headphones/Earbuds for the audio accessories category."
+    },
+    "devices_category": {
+      "url": "https://images.unsplash.com/photo-1573739022854-abceaeb585dc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwzfHxtb2JpbGUlMjBwaG9uZSUyMGFjY2Vzc29yaWVzJTIwY2hhcmdlciUyMGVhcmJ1ZHN8ZW58MHx8fHwxNzgxMDI2NjAyfDA&ixlib=rb-4.1.0&q=85",
+      "description": "Phones and chargers for the devices/chargers category."
+    },
+    "custom_cases": {
+      "url": "https://images.unsplash.com/photo-1623393884989-cb3663e431c5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwxfHxjdXN0b20lMjBzbWFydHBob25lJTIwY2FzZSUyMGNvdmVyfGVufDB8fHx8MTc4MTAyNjYwMXww&ixlib=rb-4.1.0&q=85",
+      "description": "Custom phone cover for the custom skins/covers section."
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the color palette provided by the user: Primary #E53935, Secondary #111827, Accent #FFD54F.",
+    "Ensure the application supports a Dark Mode toggle seamlessly with the defined dark_mode color variables.",
+    "Implement Floating Action Buttons (FAB) for WhatsApp, Call, and Quote prominently on mobile and desktop.",
+    "Use 'Outfit' for headings and 'DM Sans' for body text. Install these via Google Fonts.",
+    "Include 'data-testid' on all interactive elements (forms, buttons, links).",
+    "Build the forms (Repair Quote, Custom Orders, Sell Old Mobile) using Shadcn UI components and simulate sending data to WhatsApp.",
+    "Use Lucide-react for all iconography.",
+    "Structure pages cleanly with React Router (.js format): Home, Products, Repair Quote, Custom Orders, Sell Mobile, Contact.",
+    "Add an admin panel layout route for CRUD operations.",
+    "Ensure hero images have proper dark overlays (bg-black/40) if text is placed on top to maintain contrast."
+  ]
+}
