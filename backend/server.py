@@ -8,7 +8,9 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
+import bcrypt
+import jwt
+from datetime import datetime, timezone, timedelta
 
 
 ROOT_DIR = Path(__file__).parent
@@ -20,7 +22,9 @@ db = client[os.environ['DB_NAME']]
 
 ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
 ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'admin123')
-ADMIN_TOKEN = os.environ.get('ADMIN_TOKEN', 'mana-mobile-hub-admin-2026')
+JWT_SECRET = os.environ.get('JWT_SECRET', 'change-me')
+JWT_ALG = "HS256"
+JWT_TTL_HOURS = 24 * 30  # 30 days
 
 app = FastAPI(title="Mana Mobile Hub API")
 api_router = APIRouter(prefix="/api")
@@ -28,6 +32,26 @@ api_router = APIRouter(prefix="/api")
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def verify_password(plain: str, hashed: str) -> bool:
+    try:
+        return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+    except Exception:
+        return False
+
+
+def create_jwt(username: str) -> str:
+    payload = {
+        "sub": username,
+        "type": "admin",
+        "exp": datetime.now(timezone.utc) + timedelta(hours=JWT_TTL_HOURS),
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALG)
 
 
 # ===================== MODELS =====================
@@ -51,6 +75,10 @@ class ProductCreate(BaseModel):
     description: str = ""
     available: bool = True
     is_new: bool = False
+
+
+class ProductBulk(BaseModel):
+    products: List[ProductCreate]
 
 
 class Offer(BaseModel):
@@ -102,26 +130,55 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+
 # ===================== AUTH =====================
-def verify_admin(authorization: Optional[str] = Header(None)):
+async def verify_admin(authorization: Optional[str] = Header(None)) -> str:
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Unauthorized")
     token = authorization.split(" ", 1)[1]
-    if token != ADMIN_TOKEN:
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALG])
+        if payload.get("type") != "admin":
+            raise HTTPException(status_code=401, detail="Invalid token type")
+        username = payload.get("sub")
+        admin_doc = await db.admins.find_one({"username": username})
+        if not admin_doc:
+            raise HTTPException(status_code=401, detail="Admin not found")
+        return username
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Invalid token")
-    return True
 
 
 @api_router.post("/admin/login")
 async def admin_login(req: LoginRequest):
-    if req.username == ADMIN_USERNAME and req.password == ADMIN_PASSWORD:
-        return {"token": ADMIN_TOKEN, "username": ADMIN_USERNAME}
-    raise HTTPException(status_code=401, detail="Invalid credentials")
+    admin_doc = await db.admins.find_one({"username": req.username})
+    if not admin_doc or not verify_password(req.password, admin_doc["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    token = create_jwt(req.username)
+    return {"token": token, "username": req.username}
 
 
 @api_router.get("/admin/verify")
-async def admin_verify(_: bool = Depends(verify_admin)):
-    return {"valid": True}
+async def admin_verify(username: str = Depends(verify_admin)):
+    return {"valid": True, "username": username}
+
+
+@api_router.post("/admin/change-password")
+async def change_password(req: ChangePasswordRequest, username: str = Depends(verify_admin)):
+    if len(req.new_password) < 6:
+        raise HTTPException(status_code=400, detail="New password must be at least 6 characters")
+    admin_doc = await db.admins.find_one({"username": username})
+    if not admin_doc or not verify_password(req.current_password, admin_doc["password_hash"]):
+        raise HTTPException(status_code=401, detail="Current password is incorrect")
+    new_hash = hash_password(req.new_password)
+    await db.admins.update_one({"username": username}, {"$set": {"password_hash": new_hash, "updated_at": now_iso()}})
+    return {"success": True, "message": "Password updated successfully"}
 
 
 # ===================== PRODUCTS =====================
@@ -132,19 +189,31 @@ async def get_products(category: Optional[str] = None, search: Optional[str] = N
         query["category"] = category
     if search:
         query["name"] = {"$regex": search, "$options": "i"}
-    docs = await db.products.find(query, {"_id": 0}).to_list(1000)
+    docs = await db.products.find(query, {"_id": 0}).to_list(2000)
     return docs
 
 
 @api_router.post("/products", response_model=Product)
-async def create_product(p: ProductCreate, _: bool = Depends(verify_admin)):
+async def create_product(p: ProductCreate, _: str = Depends(verify_admin)):
     obj = Product(**p.model_dump())
     await db.products.insert_one(obj.model_dump())
     return obj
 
 
+@api_router.post("/products/bulk")
+async def create_products_bulk(payload: ProductBulk, _: str = Depends(verify_admin)):
+    if not payload.products:
+        raise HTTPException(status_code=400, detail="No products provided")
+    if len(payload.products) > 500:
+        raise HTTPException(status_code=400, detail="Max 500 products per upload")
+    objs = [Product(**p.model_dump()) for p in payload.products]
+    docs = [o.model_dump() for o in objs]
+    await db.products.insert_many(docs)
+    return {"inserted": len(objs), "ids": [o.id for o in objs]}
+
+
 @api_router.put("/products/{product_id}", response_model=Product)
-async def update_product(product_id: str, p: ProductCreate, _: bool = Depends(verify_admin)):
+async def update_product(product_id: str, p: ProductCreate, _: str = Depends(verify_admin)):
     existing = await db.products.find_one({"id": product_id}, {"_id": 0})
     if not existing:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -155,7 +224,7 @@ async def update_product(product_id: str, p: ProductCreate, _: bool = Depends(ve
 
 
 @api_router.delete("/products/{product_id}")
-async def delete_product(product_id: str, _: bool = Depends(verify_admin)):
+async def delete_product(product_id: str, _: str = Depends(verify_admin)):
     res = await db.products.delete_one({"id": product_id})
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Not found")
@@ -169,14 +238,14 @@ async def get_offers():
 
 
 @api_router.post("/offers", response_model=Offer)
-async def create_offer(o: OfferCreate, _: bool = Depends(verify_admin)):
+async def create_offer(o: OfferCreate, _: str = Depends(verify_admin)):
     obj = Offer(**o.model_dump())
     await db.offers.insert_one(obj.model_dump())
     return obj
 
 
 @api_router.put("/offers/{offer_id}", response_model=Offer)
-async def update_offer(offer_id: str, o: OfferCreate, _: bool = Depends(verify_admin)):
+async def update_offer(offer_id: str, o: OfferCreate, _: str = Depends(verify_admin)):
     existing = await db.offers.find_one({"id": offer_id}, {"_id": 0})
     if not existing:
         raise HTTPException(status_code=404, detail="Not found")
@@ -187,7 +256,7 @@ async def update_offer(offer_id: str, o: OfferCreate, _: bool = Depends(verify_a
 
 
 @api_router.delete("/offers/{offer_id}")
-async def delete_offer(offer_id: str, _: bool = Depends(verify_admin)):
+async def delete_offer(offer_id: str, _: str = Depends(verify_admin)):
     res = await db.offers.delete_one({"id": offer_id})
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Not found")
@@ -208,7 +277,7 @@ async def create_review(r: ReviewCreate):
 
 
 @api_router.delete("/reviews/{review_id}")
-async def delete_review(review_id: str, _: bool = Depends(verify_admin)):
+async def delete_review(review_id: str, _: str = Depends(verify_admin)):
     res = await db.reviews.delete_one({"id": review_id})
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Not found")
@@ -222,14 +291,25 @@ async def get_gallery():
 
 
 @api_router.post("/gallery", response_model=GalleryImage)
-async def add_gallery(g: GalleryCreate, _: bool = Depends(verify_admin)):
+async def add_gallery(g: GalleryCreate, _: str = Depends(verify_admin)):
     obj = GalleryImage(**g.model_dump())
     await db.gallery.insert_one(obj.model_dump())
     return obj
 
 
+@api_router.put("/gallery/{image_id}", response_model=GalleryImage)
+async def update_gallery(image_id: str, g: GalleryCreate, _: str = Depends(verify_admin)):
+    existing = await db.gallery.find_one({"id": image_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Not found")
+    update = g.model_dump()
+    await db.gallery.update_one({"id": image_id}, {"$set": update})
+    existing.update(update)
+    return existing
+
+
 @api_router.delete("/gallery/{image_id}")
-async def delete_gallery(image_id: str, _: bool = Depends(verify_admin)):
+async def delete_gallery(image_id: str, _: str = Depends(verify_admin)):
     res = await db.gallery.delete_one({"id": image_id})
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Not found")
@@ -282,8 +362,21 @@ SEED_GALLERY = [
 ]
 
 
+async def seed_admin():
+    """Idempotently seed admin from env. If admin doesn't exist, create with bcrypt-hashed env password."""
+    existing = await db.admins.find_one({"username": ADMIN_USERNAME})
+    if existing is None:
+        await db.admins.insert_one({
+            "username": ADMIN_USERNAME,
+            "password_hash": hash_password(ADMIN_PASSWORD),
+            "created_at": now_iso(),
+        })
+        logging.info(f"Seeded admin user: {ADMIN_USERNAME}")
+
+
 @app.on_event("startup")
-async def seed_data():
+async def on_startup():
+    await seed_admin()
     if await db.products.count_documents({}) == 0:
         for p in SEED_PRODUCTS:
             await db.products.insert_one(Product(**p).model_dump())

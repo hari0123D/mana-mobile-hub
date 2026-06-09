@@ -18,6 +18,7 @@ export const api = {
     // Products
     listProducts: (params = {}) => axios.get(`${API}/products`, { params }).then(r => r.data),
     createProduct: (body) => axios.post(`${API}/products`, body, { headers: authHeaders() }).then(r => r.data),
+    bulkCreateProducts: (products) => axios.post(`${API}/products/bulk`, { products }, { headers: authHeaders() }).then(r => r.data),
     updateProduct: (id, body) => axios.put(`${API}/products/${id}`, body, { headers: authHeaders() }).then(r => r.data),
     deleteProduct: (id) => axios.delete(`${API}/products/${id}`, { headers: authHeaders() }).then(r => r.data),
     // Offers
@@ -32,8 +33,10 @@ export const api = {
     // Gallery
     listGallery: () => axios.get(`${API}/gallery`).then(r => r.data),
     addGallery: (body) => axios.post(`${API}/gallery`, body, { headers: authHeaders() }).then(r => r.data),
+    updateGallery: (id, body) => axios.put(`${API}/gallery/${id}`, body, { headers: authHeaders() }).then(r => r.data),
     deleteGallery: (id) => axios.delete(`${API}/gallery/${id}`, { headers: authHeaders() }).then(r => r.data),
     // Admin
     login: (username, password) => axios.post(`${API}/admin/login`, { username, password }).then(r => r.data),
     verify: () => axios.get(`${API}/admin/verify`, { headers: authHeaders() }).then(r => r.data),
+    changePassword: (current_password, new_password) => axios.post(`${API}/admin/change-password`, { current_password, new_password }, { headers: authHeaders() }).then(r => r.data),
 };
