@@ -10,9 +10,11 @@ export default function Footer() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid md:grid-cols-4 gap-8">
                 <div>
                     <Link to="/" className="flex items-center gap-2 font-heading font-extrabold text-xl">
-                        <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-brand">
-                            <Smartphone className="w-5 h-5" />
-                        </span>
+                        <img
+                            src="https://customer-assets.emergentagent.com/job_mobile-repair-hub-94/artifacts/p0tuilfu_Screenshot_20260512_161918.jpg"
+                            alt="Mana Mobile Hub"
+                            className="w-9 h-9 rounded-xl object-cover"
+                        />
                         Mana Mobile Hub
                     </Link>
                     <p className="text-sm text-slate-300 mt-3">{SHOP.tagline}</p>

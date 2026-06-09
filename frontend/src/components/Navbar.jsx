@@ -26,9 +26,11 @@ export default function Navbar() {
         <header className="sticky top-0 z-40 glass border-b border-black/5 dark:border-white/5" data-testid="navbar">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                 <Link to="/" className="flex items-center gap-2 font-heading font-extrabold text-lg" data-testid="logo-link">
-                    <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-brand text-white shadow-md shadow-brand/30">
-                        <Smartphone className="w-5 h-5" />
-                    </span>
+                    <img
+                        src="https://customer-assets.emergentagent.com/job_mobile-repair-hub-94/artifacts/p0tuilfu_Screenshot_20260512_161918.jpg"
+                        alt="Mana Mobile Hub"
+                        className="w-9 h-9 rounded-xl object-cover shadow-md shadow-brand/30"
+                    />
                     <span className="tracking-tight">
                         Mana <span className="text-brand">Mobile</span> Hub
                     </span>

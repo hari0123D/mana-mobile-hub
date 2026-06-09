@@ -271,14 +271,14 @@ SEED_REVIEWS = [
 ]
 
 SEED_GALLERY = [
+    {"url": "https://customer-assets.emergentagent.com/job_mobile-repair-hub-94/artifacts/yr73oz8x_IMG_20260606_135044.jpg", "caption": "Mana Mobile Hub — Shop Front"},
+    {"url": "https://customer-assets.emergentagent.com/job_mobile-repair-hub-94/artifacts/i32fce7s_IMG_20260513_084029.png", "caption": "Fast Repair · Best Prices · Trusted Services"},
+    {"url": "https://customer-assets.emergentagent.com/job_mobile-repair-hub-94/artifacts/p0tuilfu_Screenshot_20260512_161918.jpg", "caption": "Mana Mobile Hub — Brand"},
     {"url": "https://images.unsplash.com/photo-1556656793-08538906a9f8?w=800", "caption": "Mobile covers display"},
     {"url": "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=800", "caption": "Tempered glass installation"},
     {"url": "https://images.unsplash.com/photo-1550041473-d296a3a8a18a?w=800", "caption": "Expert mobile repair service"},
-    {"url": "https://images.pexels.com/photos/6755075/pexels-photo-6755075.jpeg?w=800", "caption": "Repair workshop"},
-    {"url": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=800", "caption": "Latest earphones in stock"},
     {"url": "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=800", "caption": "Smart watch collection"},
     {"url": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=800", "caption": "Bluetooth speakers showcase"},
-    {"url": "https://images.unsplash.com/photo-1623393884989-cb3663e431c5?w=800", "caption": "Premium phone cases"},
 ]
 
 

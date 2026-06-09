@@ -57,15 +57,15 @@ export default function Home() {
                     </div>
                     <div className="lg:col-span-5 relative">
                         <div className="relative rounded-3xl overflow-hidden shadow-2xl shadow-brand/20">
-                            <img src="https://images.pexels.com/photos/6755075/pexels-photo-6755075.jpeg?w=940" alt="Mobile repair service" className="w-full h-[400px] lg:h-[480px] object-cover" loading="eager" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
+                            <img src="https://customer-assets.emergentagent.com/job_mobile-repair-hub-94/artifacts/yr73oz8x_IMG_20260606_135044.jpg" alt="Mana Mobile Hub shop front" className="w-full h-[400px] lg:h-[480px] object-cover" loading="eager" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
                             <div className="absolute bottom-4 left-4 right-4 glass rounded-2xl p-4 flex items-center gap-3">
                                 <div className="w-10 h-10 bg-accent-yellow rounded-xl flex items-center justify-center">
                                     <Sparkles className="w-5 h-5 text-ink" />
                                 </div>
                                 <div>
-                                    <div className="font-heading font-bold text-sm">Same-Day Repair</div>
-                                    <div className="text-xs opacity-80">Most repairs done in under 2 hours</div>
+                                    <div className="font-heading font-bold text-sm">Visit Our Shop</div>
+                                    <div className="text-xs opacity-80">Open 9 AM - 9 PM · Same-day repairs</div>
                                 </div>
                             </div>
                         </div>
